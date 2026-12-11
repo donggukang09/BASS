@@ -676,6 +676,32 @@ footer{text-align:center;padding:26px 0 8px;font-family:'Press Start 2P',monospa
 #fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:400;transition:opacity .25s}#fog.dim{opacity:.2!important}
 .fogNote{margin-top:6px;display:inline-block;font-size:12px;color:#c8d0ff;background:rgba(9,11,28,.85);border:1px solid #3a4280;padding:5px 10px}.fogNote b{color:#fff}
 .chip.cobtn{background:#123a5a;color:#bff3ff;box-shadow:inset 0 0 0 2px #3dd9ff}.chip.cobtn.pink{background:#4a1a3c;color:#ffc4ea;box-shadow:inset 0 0 0 2px #ff7ac8}
+/* 🌈 송어 모드 */
+body.trout{--accent:#ff7ab0;--gold:#7fe0e8;--card:#123a52;--bg2:#10283a}
+body.trout .logo{text-shadow:0 0 18px rgba(127,224,232,.5),0 0 34px rgba(255,122,176,.35)}
+.modesw{font-size:12px}
+body.trout .start-btn.tstart{background:linear-gradient(135deg,#ff7ab0,#ffb36b 45%,#7fe0e8)}
+.tplus{position:relative;min-height:130px;flex-direction:row;font-size:30px;gap:14px;background:linear-gradient(135deg,#ff8fbf,#ffc078 50%,#8fe8e0);color:#1a1030}
+.tplus b{font-family:'Galmuri14','Galmuri11',sans-serif}.tplus span{position:absolute;right:12px;bottom:10px;font-size:10px;color:#2a1a40}
+.tpop{position:absolute;left:50%;top:20%;font-style:normal;font-family:'Press Start 2P',monospace;font-size:26px;color:#fff;text-shadow:0 2px 0 #c0306a;pointer-events:none;animation:tpop .9s ease-out forwards}
+@keyframes tpop{0%{transform:translate(-50%,0) scale(.6);opacity:1}100%{transform:translate(-50%,-70px) scale(1.3);opacity:0}}
+.tcnt{color:#ff9ac4}
+.tqrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 6px}
+.tqcur{background:#10283a;border:2px solid #2a5a78;padding:8px 6px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tqcur span{font-size:10.5px;color:#8ab0c8}.tqcur b{font-family:'Galmuri11',sans-serif;font-size:13px;color:#e8f6ff;font-weight:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.tqchips{margin:4px 0 8px}.tqchips .chip{font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.cdot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.5);vertical-align:-1px;margin-right:3px;flex:none}
+.tnew{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.tbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}.tbtns .bbtn{margin:0}.tbtns .bbtn.big{border-color:#7fe0e8;color:#bff3ff}
+.tcol{display:flex;align-items:center;gap:8px;padding:4px 0}.tcol b{font-family:'Galmuri11',sans-serif;font-size:13px;width:74px;font-weight:normal;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar{flex:1;height:12px;background:#0a1824;border:1px solid #2a4a60}.tbar i{display:block;height:100%}
+.tcol em{font-style:normal;font-family:'Press Start 2P',monospace;font-size:10px;width:26px;text-align:right}
+.tbest{font-family:'Press Start 2P',monospace;font-size:7px;color:#1a1030;background:#ff9ac4;padding:2px 4px;animation:qpulse 1s ease-in-out infinite alternate}
+.thist{display:flex;align-items:flex-end;gap:3px;height:96px;padding-top:14px}
+.thist>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.thist i{display:block;width:100%;background:#4a8aa8;min-height:2px}.thist i.top{background:#ff9ac4}
+.thist b{position:absolute;top:-2px;font-family:'Press Start 2P',monospace;font-size:7px;color:#cfe8f4;font-weight:normal}.thist span{font-size:9px;color:#8ab0c8;height:12px}
+.len.tno{font-size:14px}
 </style>
 </head>
 <body>
@@ -822,15 +848,17 @@ function drawOrb(p, moon){
 
 const SPR = {};
 function spr(name, s){
+  if (MODE === 'trout' && (name === 'bass' || name.startsWith('bass:'))) name = 'trout' + name.slice(4);
   const k = name + '@' + s; if (SPR[k]) return SPR[k];
   const [kind, arg, opt] = name.split(':');
-  const size = { cat:[16,15], mini:[14,10], bass:[18,9], tent:[17,10], fire:[8,10], rod:[20,25], moon:[12,12], sun:[12,12], reed:[10,10], irod:[17,16], ireel:[16,11], ispin:[16,12], grod:[18,18], greel:[16,13], me:[20,25], ispool:[14,11], irig:[16,16], mon:[28,16], acc: ({ hat:[18,11], eye:[18,8], boots:[16,13] })[arg] }[kind];
+  const size = { cat:[16,15], mini:[14,10], bass:[18,9], tent:[17,10], fire:[8,10], rod:[20,25], moon:[12,12], sun:[12,12], reed:[10,10], irod:[17,16], ireel:[16,11], ispin:[16,12], grod:[18,18], greel:[16,13], me:[20,25], ispool:[14,11], irig:[16,16], mon:[28,16], trout:[18,9], acc: ({ hat:[18,11], eye:[18,8], boots:[16,13] })[arg] }[kind];
   const cv = document.createElement('canvas'); cv.width = size[0] * s; cv.height = size[1] * s;
   const ctx = cv.getContext('2d');
   const p = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x * s, y * s, s, s); };
   if (kind === 'cat') drawCat(p, arg, opt === 'sleep');
   if (kind === 'mini') drawMini(p, arg);
   if (kind === 'bass') rowsDraw(p, BASS_ROWS, BASS_PAL);
+  if (kind === 'trout') rowsDraw(p, TROUT_ROWS, TROUT_PAL);
   if (kind === 'reed') rowsDraw(p, REED_ROWS, REED_PAL);
   if (kind === 'tent') drawTent(p);
   if (kind === 'fire') drawFire(p, +arg);
@@ -869,6 +897,7 @@ const tier = len => (+len >= 40 ? 3 : +len >= 30 ? 2 : 1);
 let DB    = load(LS.data, null);
 let queue = load(LS.queue, []);
 let trip  = load(LS.trip, null);
+let MODE  = trip && trip.trip_id ? (/-TR$/.test(trip.trip_id) ? 'trout' : 'bass') : load('bl_mode', 'bass');
 let last  = load(LS.last, {});
 let mf    = Object.assign({ lure:[], rig:[], season:[], tod:[], size:'', trip:'' }, load(LS.map, {}));
 let view  = !DB ? 'loading' : (trip ? 'trip' : 'home');
@@ -883,7 +912,16 @@ let flushing = false, lastErr = '';
 let M = null, naverFailed = false;
 
 /* ═════════ 데이터 ═════════ */
-const rows = s => (DB && DB[s]) || [];
+// 송어 모드: 출조·조과·입질·사진은 지금 모드(배스/송어) 것만 보임. 송어 출조는 trip_id 끝 '-TR'
+const isTR = id => /-TR$/.test(id || '');
+const MODE_SHEETS = { Trips: 1, Catches: 1, Bites: 1, Photos: 1 };
+let DBV = 0; const RC = {};
+const rows = s => {
+  const l = (DB && DB[s]) || []; if (!MODE_SHEETS[s]) return l;
+  const c = RC[s]; if (c && c.src === l && c.v === DBV && c.m === MODE && c.n === l.length) return c.out;
+  const tr = MODE === 'trout', out = l.filter(r => isTR(r.trip_id) === tr);
+  RC[s] = { src: l, v: DBV, m: MODE, n: l.length, out }; return out;
+};
 const byId = (s, id) => rows(s).find(r => r[KEY[s]] === id);
 const active = s => rows(s).filter(r => r.active !== 'N');
 const opts = g => rows('Options').filter(o => o.group === g && o.active !== 'N')
@@ -893,8 +931,9 @@ function applyLocal(s, row){
   const k = KEY[s], list = DB[s] || (DB[s] = []);
   const i = list.findIndex(r => r[k] === row[k]);
   if (i >= 0) list[i] = { ...list[i], ...row }; else list.push({ ...row });
+  DBV++;
 }
-function removeLocal(s, id){ DB[s] = rows(s).filter(r => r[KEY[s]] !== id); }
+function removeLocal(s, id){ DB[s] = ((DB && DB[s]) || []).filter(r => r[KEY[s]] !== id); DBV++; }
 function write(s, row){ applyLocal(s, row); save(LS.data, DB); enqueue({ action:'upsert', sheet:s, row }); }
 function remove(s, id){ removeLocal(s, id); save(LS.data, DB); enqueue({ action:'delete', sheet:s, id }); }
 function nextId(s, prefix, len){
@@ -948,7 +987,7 @@ async function flush(){
 async function refresh(){
   const res = await apiGet({ action:'all' });
   if (!res.ok) throw new Error(res.error || '불러오기 실패');
-  DB = res.data;
+  DB = res.data; DBV++;
   queue.forEach(o => { if (o.action === 'upsert') applyLocal(o.sheet, o.row); if (o.action === 'delete') removeLocal(o.sheet, o.id); });
   save(LS.data, DB);
 }
@@ -1206,12 +1245,13 @@ function vSettings(){
 
 /* ═════════ 화면: 홈 ═════════ */
 function vHome(){
+  if (MODE === 'trout') return vTroutHome();
   const trips = tripsDesc();
   const all = rows('Catches');
   const max = all.reduce((m, c) => Math.max(m, +c.length_cm || 0), 0);
   const mon = ymd().slice(0, 7);
   const monCnt = all.filter(c => { const t = byId('Trips', c.trip_id); return t && (t.date || '').startsWith(mon); }).length;
-  return `<div class="head"><div><div class="logo pf">BASS <em>LOG</em></div><div class="tag">덴데 & 부우의 배스 조행기</div></div>${syncBar()}</div>
+  return `<div class="head"><div><div class="logo pf">BASS <em>LOG</em></div><div class="tag">덴데 & 부우의 배스 조행기</div></div><div class="hbtns"><button class="sync modesw" data-act="modeSw" data-v="trout">🌈 송어 모드</button>${syncBar()}</div></div>
   ${scene()}
   <button class="pbtn start-btn" data-act="start"><b>🎣 출조 시작</b><span class="pf blink" style="font-size:8px">PRESS START</span></button>
   ${(() => { const nm = needMaint(); return nm ? `<button class="mbanner" data-act="gearMaintTrip" data-id="${esc(nm.t.trip_id)}">${img('cat:dende', 2)}<span><b>🔧 정비 시간!</b> ${esc(nm.t.date.slice(5).replace('-', '.'))} 출조 장비 ${nm.ids.length}개 정비했어?</span></button>` : ''; })()}
@@ -1260,14 +1300,15 @@ function vStart(){
   const use = usage('setup_id'), rank = { '메인':0, '서브':1, '접대':2 };
   const setups = active('Setups').slice().sort((a, b) => (rank[a.role] ?? 3) - (rank[b.role] ?? 3) || (use[b.setup_id] || 0) - (use[a.setup_id] || 0));
   const w = sf.weather;
-  return `<div class="head"><div><h1 class="t">출조 준비</h1><div class="sub pf" style="font-size:8px;margin-top:6px">PLAYER SELECT</div></div><button class="x" data-act="home">✕</button></div>
+  const TR = MODE === 'trout';
+  return `<div class="head"><div><h1 class="t">${TR ? '송어 출조 준비' : '출조 준비'}</h1><div class="sub pf" style="font-size:8px;margin-top:6px">${TR ? 'TROUT STAGE' : 'PLAYER SELECT'}</div></div><button class="x" data-act="home">✕</button></div>
   <div class="card" style="display:flex;gap:10px;align-items:flex-end">${img('cat:boo', 3)}<div class="bubble" style="position:relative;opacity:1;white-space:normal;margin-bottom:18px">${w ? `오늘은 ${esc(w.weather)} ${w.air_temp}℃, ${esc(w.wind)}! 어디로 가?` : navigator.onLine ? '날씨 보는 중… 어디로 가?' : '오프라인이야! 날씨는 나중에 채우자'}</div></div>
   <div class="card"><div class="stitle">POINT</div>
     ${chips('sf', 'spot_id', spots)}
     ${sf.newSpot ? `<div class="inline"><input class="t" id="newSpotName" placeholder="포인트 이름"><button data-act="addSpot">추가</button></div><div class="sub" style="margin-top:6px">${pos ? '지금 위치가 좌표로 저장돼' : '위치를 못 잡으면 좌표 없이 저장돼'}</div>`
      : '<div class="chips" style="margin-top:8px"><button class="chip add" data-act="newSpot">+ 새 포인트</button></div>'}
   </div>
-  <div class="card"><div class="stitle">LOADOUT <span>오늘 들고 갈 세팅</span></div>${loadoutPicker('sf', 'setups', setups, true)}</div>
+  ${TR ? '' : `<div class="card"><div class="stitle">LOADOUT <span>오늘 들고 갈 세팅</span></div>${loadoutPicker('sf', 'setups', setups, true)}</div>`}
   <div class="card"><div class="stitle">PARTY <span>동행</span></div>
     <div class="chips">${knownCompanions().map(n => `<button class="chip ${sf.companions.includes(n) ? 'on' : ''}" data-f="sf" data-k="companions" data-v="${esc(n)}" data-multi="1">${esc(n)}</button>`).join('')}
     ${sf.newComp ? '' : '<button class="chip add" data-act="newComp">+ 추가</button>'}</div>
@@ -1278,19 +1319,22 @@ function vStart(){
     <label class="f">물색</label>${chips('sf', 'water_clarity', simple(opts('물색')))}
     <label class="f">수위</label>${chips('sf', 'water_level', simple(opts('수위')))}
   </div>
-  <div class="card" id="recoCard">${vReco(startSrc())}</div>
-  <div class="saveBar"><button class="pbtn" data-act="beginTrip">🎣 출조 시작!</button></div>`;
+  ${TR ? '' : `<div class="card" id="recoCard">${vReco(startSrc())}</div>`}
+  <div class="saveBar"><button class="pbtn" data-act="beginTrip">${TR ? '🌈 송어 출조 시작!' : '🎣 출조 시작!'}</button></div>`;
 }
 function beginTrip(){
   if (!sf.spot_id) return say('포인트를 골라줘!', 'boo');
-  if (!sf.setups.length) return say('낚싯대는 챙겼어? 세팅 골라줘!', 'dende');
-  const now = new Date(), id = 'T' + ymd(now).replace(/-/g, '') + '-' + pad(now.getHours()) + pad(now.getMinutes()), w = sf.weather || {};
+  if (MODE === 'trout') sf.setups = [];
+  if (!sf.setups.length && MODE !== 'trout') return say('낚싯대는 챙겼어? 세팅 골라줘!', 'dende');
+  const now = new Date(), w = sf.weather || {};
+  let id = 'T' + ymd(now).replace(/-/g, '') + '-' + pad(now.getHours()) + pad(now.getMinutes());
+  if (MODE === 'trout') id += '-TR';
   write('Trips', { trip_id: id, date: ymd(now), start: hm(now), spot_id: sf.spot_id, companions: sf.companions.join(', '), setup_ids: sf.setups.join(','),
     weather: w.weather || '', air_temp: w.air_temp ?? '', wind: w.wind || '', pressure: w.pressure ?? '',
     water_temp: sf.water_temp, water_clarity: sf.water_clarity, water_level: sf.water_level, status: '진행중', blog_status: '미작성' });
   trip = { trip_id: id }; save(LS.trip, trip);
-  if (!sf.setups.includes(last.setup_id)) { last.setup_id = sf.setups[0]; save(LS.last, last); }
-  view = 'trip'; render(); say('출조 시작! 좋은 손맛 하자!', 'dende');
+  if (sf.setups.length && !sf.setups.includes(last.setup_id)) { last.setup_id = sf.setups[0]; save(LS.last, last); }
+  view = 'trip'; render(); say(MODE === 'trout' ? '송어 출조 시작! 컬러부터 맞춰보자!' : '출조 시작! 좋은 손맛 하자!', 'dende');
 }
 
 /* ═════════ 오늘의 공략 (참고용 추천) ═════════ */
@@ -1428,6 +1472,7 @@ function elapsed(t){
 function vTrip(){
   const t = curTrip();
   if (!t) { trip = null; save(LS.trip, null); view = 'home'; return vHome(); }
+  if (MODE === 'trout') return vTroutTrip();
   const cs = tripCatches(t.trip_id), max = cs.reduce((m, c) => Math.max(m, +c.length_cm || 0), 0), bs = tripBites(t.trip_id), br = biteRate(cs, bs);
   return `<div class="head"><div><div class="sub">${esc(t.date)} · ${esc(spotName(t.spot_id))}</div><h1 class="t">${esc(t.start)} ~ <span class="pf blink" style="font-size:10px;color:var(--accent)">LIVE</span></h1></div>${syncBar()}</div>
   ${scene(true, 'FISHING...')}
@@ -1469,6 +1514,8 @@ function catchForm(t, id){
       structure:'', depth: last.depth || '', weight_g:'', color:'', memo:'', released:'Y', length:'', photo:null, more:false, allLures:false, newLure:false, edit:false };
     if (cf.lure_id && !byId('Lures', cf.lure_id)) cf.lure_id = '';
   }
+  if (MODE === 'trout' && !id) { const td = (t.setup_ids || '').split(',').filter(Boolean); cf.setup_id = td.includes(last.setup_id) ? last.setup_id : td[0] || '';
+    cf.color = TQ.color || ''; cf.rig = TQ.method || ''; cf.lure_id = TQ.lure_id || ''; }
   cf.todaySetups = today; cf.trip_id = t.trip_id; cf.live = live && !id;
   if (!cf.live && !id) cf.time = '';
   return cf;
@@ -1495,12 +1542,13 @@ function vCatch(){
   <div class="small-note" style="margin-top:6px">기준 자(${refObj().cm}cm)를 배스 몸에 바짝 붙여서 같이 찍으면 🤖 자동으로 재줘</div>
   ${cf.live ? '' : `<label class="f">잡은 시간</label><input class="t" type="time" value="${esc(cf.time || '')}" data-in="cf.time">
   <label class="f">잡은 자리</label><div class="locrow"><span>${+cf.lat ? `📍 ${(+cf.lat).toFixed(5)}, ${(+cf.lng).toFixed(5)}` : '아직 없음 · 사진에 GPS가 있으면 자동'}</span><button class="chip add" data-act="pickLoc">${+cf.lat ? '다시 찍기' : '📍 지도에서 찍기'}</button></div>`}
-  <label class="f">세팅</label>${loadoutPicker('cf', 'setup_id', setupIds.map(id => byId('Setups', id)).filter(Boolean), false, true)}
-  <label class="f">루어</label>${chips('cf', 'lure_id', lo.list)}
+  ${MODE === 'trout' ? '' : `<label class="f">세팅</label>${loadoutPicker('cf', 'setup_id', setupIds.map(id => byId('Setups', id)).filter(Boolean), false, true)}`}
+  ${MODE === 'trout' ? `<label class="f">채비</label>${chips('cf', 'rig', simple(tMethods()))}<label class="f">컬러</label>${chips('cf', 'color', simple(tColors()))}` : ''}
+  <label class="f">루어</label>${chips('cf', 'lure_id', MODE === 'trout' ? troutLures().map(l => ({ v: l.lure_id, label: tLureLabel(l) })) : lo.list)}
   <div class="chips" style="margin-top:8px">${lo.more ? '<button class="chip add" data-act="allLures">더보기</button>' : ''}${cf.newLure ? '' : '<button class="chip add" data-act="newLure">+ 새 루어</button>'}</div>
   ${cf.newLure ? `<div class="inline"><input class="t" id="nl_name" placeholder="루어 이름 (예: 센코 4인치)"><input class="t" id="nl_color" placeholder="컬러" style="max-width:32%"><button data-act="addLure">추가</button></div>` : ''}
-  <label class="f">리그${rigHref(cf.rig) ? ` <a class="rigLink" href="${rigHref(cf.rig)}" target="_blank" rel="noopener">📖 ${esc(cf.rig)} 도감</a>` : ''}</label>${chips('cf', 'rig', simple(opts('리그')))}
-  <label class="f">액션</label>${chips('cf', 'action', simple(opts('액션')))}
+  ${MODE === 'trout' ? '' : `<label class="f">리그${rigHref(cf.rig) ? ` <a class="rigLink" href="${rigHref(cf.rig)}" target="_blank" rel="noopener">📖 ${esc(cf.rig)} 도감</a>` : ''}</label>${chips('cf', 'rig', simple(opts('리그')))}
+  <label class="f">액션</label>${chips('cf', 'action', simple(opts('액션')))}`}
   <div class="photo"><label>📷 사진<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>
     ${cf.photo ? `<img src="${cf.photo}" alt="">` : ''}
     ${cf.catch_id ? photosOf(cf.catch_id).map((ph, i) => `<img src="${ph.src}" ${imgFallback(ph)} alt="" data-act="photos" data-id="${esc(cf.catch_id)}" data-i="${i}">`).join('') : ''}
@@ -1518,7 +1566,7 @@ function vCatch(){
 }
 async function saveCatch(){
   const len = parseFloat(cf.length);
-  if (!len) return say('길이부터 알려줘!', 'dende');
+  if (!len && MODE !== 'trout') return say('길이부터 알려줘!', 'dende');
   const t = byId('Trips', cf.trip_id), edit = cf.edit, live = cf.live;
   let id = cf.catch_id;
   if (!id) {
@@ -1527,7 +1575,7 @@ async function saveCatch(){
     id = base + pad(n + 1);
   }
   const lure = byId('Lures', cf.lure_id);
-  const row = { catch_id: id, trip_id: t.trip_id, length_cm: String(len), setup_id: cf.setup_id, lure_id: cf.lure_id, rig: cf.rig, action: cf.action,
+  const row = { catch_id: id, trip_id: t.trip_id, length_cm: len ? String(len) : '', setup_id: cf.setup_id, lure_id: cf.lure_id, rig: cf.rig, action: cf.action,
     structure: cf.structure, depth: cf.depth, weight_g: cf.weight_g, color: cf.color || (lure && lure.color) || '', memo: cf.memo, released: cf.released };
   if (live) { row.time = hm(); if (pos) { row.lat = pos.lat.toFixed(6); row.lng = pos.lng.toFixed(6); } }
   else { row.time = cf.time || ''; row.lat = cf.lat || ''; row.lng = cf.lng || ''; }
@@ -1540,7 +1588,7 @@ async function saveCatch(){
   if (live) { last = { ...last, setup_id: cf.setup_id, lure_id: cf.lure_id, rig: cf.rig, action: cf.action, depth: cf.depth }; save(LS.last, last); }
   hideSheet(); render();
   if (!edit) monFirst(id);
-  if (live) { celebrate(len); setTimeout(() => coachTick(), 2600); } else say(edit ? '고쳤어!' : `${len}cm 추가했어!`, 'dende');
+  if (live && len) { celebrate(len); setTimeout(() => coachTick(), 2600); } else say(edit ? '고쳤어!' : len ? `${len}cm 추가했어!` : '추가했어!', 'dende');
   return id;
 }
 function celebrate(len){
@@ -1735,7 +1783,7 @@ function leafletAdapter(el = 'map', mini = false){
 }
 
 function mapMsg(html){ const e = $('#mapEmpty'); if (!e) return; e.style.display = html ? 'block' : 'none'; e.innerHTML = html || ''; }
-const pinHtml = (c, n) => `<div class="pin p${tier(c.length_cm)}">${n ? `<i>#${n}</i>` : ''}<img class="px" src="${spr('bass', 2)}"><b>${esc(Math.round(+c.length_cm))}</b></div>`;
+const pinHtml = (c, n) => `<div class="pin p${tier(c.length_cm)}">${n ? `<i>#${n}</i>` : ''}<img class="px" src="${spr('bass', 2)}"><b>${+c.length_cm ? esc(Math.round(+c.length_cm)) : esc(String(c.color || '').slice(0, 3) || '+1')}</b></div>`;
 const spotHtml = s => `<div class="spin"><img class="px" src="${spr('tent', 2)}"><b>${esc(s.name)}</b></div>`;
 function catchPopup(c){
   const t = tier(c.length_cm), su = byId('Setups', c.setup_id), ph = photosOf(c.catch_id);
@@ -1838,8 +1886,10 @@ async function pastWeather(date, hour, lat, lng){
 async function savePast(){
   if (!pf.date || pf.date > ymd()) return say('날짜를 확인해줘!', 'boo');
   if (!pf.spot_id) return say('포인트를 골라줘!', 'boo');
-  let id = 'T' + pf.date.replace(/-/g, '') + '-' + (pf.start || '0000').replace(':', '');
-  while (byId('Trips', id)) id += 'b';
+  const suf = MODE === 'trout' ? '-TR' : '';
+  let b = 'T' + pf.date.replace(/-/g, '') + '-' + (pf.start || '0000').replace(':', '');
+  while ((DB.Trips || []).some(x => x.trip_id === b + suf)) b += 'b';
+  const id = b + suf;
   const sp = byId('Spots', pf.spot_id), at = sp && +sp.lat ? [+sp.lat, +sp.lng] : pos ? [pos.lat, pos.lng] : null;
   let w = null;
   if (at && navigator.onLine) { say('그날 날씨 찾는 중…', 'dende'); try { w = await pastWeather(pf.date, toMin(pf.start || '12:00') / 60 | 0, at[0], at[1]); } catch (e) {} }
@@ -2138,7 +2188,13 @@ function achievements(t, cs){
 }
 function talkLines(t, cs, hasScene, hasSelfie){
   const max = cs.reduce((m, c) => Math.max(m, +c.length_cm || 0), 0);
-  const d = !cs.length ? '...오늘은 배스들이 쉬는 날이었나 봐. 그래도 물가는 좋았지?'
+  const tcol = MODE === 'trout' && groupCount(cs, c => c.color).filter(x => x.k)[0];
+  const d = MODE === 'trout' ? (!cs.length ? '...오늘은 송어들이 입을 닫았나 봐. 다음엔 컬러를 더 돌려보자!'
+      : cs.length >= 20 ? `${cs.length}마리!! 오늘 송어터 접수했어!${tcol ? ` 히트 컬러는 ${tcol.k}!` : ''}`
+      : cs.length >= 10 ? `${cs.length}마리! 손이 바빴던 날이야${tcol ? ` — ${tcol.k}가 ${tcol.n}마리로 최고` : ''}`
+      : max >= 40 ? `${max}cm 대물 송어! 오늘은 손맛 제대로 봤어`
+      : `${cs.length}마리. 겨울 손맛 봤으면 성공이야${tcol ? ` (${tcol.k}가 제일 잘 먹혔어)` : ''}`)
+    : !cs.length ? '...오늘은 배스들이 쉬는 날이었나 봐. 그래도 물가는 좋았지?'
     : max >= 50 ? `${max}cm… 괴물 배스다!!! 오늘 이야기는 평생 간다`
     : max >= 40 ? `40업! 오늘은 손맛 제대로 봤어`
     : cs.length >= 5 ? `${cs.length}수! 오늘은 물이 살아있었어`
@@ -2164,7 +2220,7 @@ function vBrief(){
   const scene = kindPhoto(t.trip_id, 'scene'), selfie = kindPhoto(t.trip_id, 'selfie');
   const [dl, bl] = talkLines(t, cs, !!scene, !!selfie), ach = achievements(t, cs);
   const stars = +t.rating ? '★'.repeat(+t.rating) + '☆'.repeat(5 - +t.rating) : '';
-  const fun = n ? (sum >= 45 ? `오늘 잡은 배스를 한 줄로 이으면 <b>${Math.round(sum)}cm</b> — 부우 <b>${(sum / 45).toFixed(1)}마리</b> 길이!` : `오늘 잡은 배스 길이 합 <b>${Math.round(sum)}cm</b>`) : '';
+  const fun = MODE === 'trout' ? (n ? `오늘 잡은 송어 <b>${n}마리</b>${(() => { const tc = groupCount(cs, c => c.color).filter(x => x.k)[0]; return tc ? ` · 히트 컬러 <b>${esc(tc.k)}</b> ${tc.n}마리` : ''; })()}` : '') : n ? (sum >= 45 ? `오늘 잡은 배스를 한 줄로 이으면 <b>${Math.round(sum)}cm</b> — 부우 <b>${(sum / 45).toFixed(1)}마리</b> 길이!` : `오늘 잡은 배스 길이 합 <b>${Math.round(sum)}cm</b>`) : '';
   const cond = [['🌤', t.weather], ['🌡', t.air_temp !== '' && t.air_temp != null ? t.air_temp + '℃' : ''], ['💨', t.wind], ['⏲', t.pressure ? t.pressure + 'hPa' : ''],
     ['💧', t.water_temp !== '' && t.water_temp != null ? '수온 ' + t.water_temp + '℃' : ''], ['👁', t.water_clarity], ['📏', t.water_level]].filter(x => x[1]);
   const rigs = groupCount(cs, c => c.rig), lures = groupCount(cs, c => c.lure_id).filter(x => byId('Lures', x.k));
@@ -2483,7 +2539,8 @@ function vStats(){
     <div class="recoHead">${img('cat:dende', 3)}<div class="bubble tail">기록 ${cs.length}수로 찾은 패턴이야!</div></div>
     <ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>
     ${cs.length < 15 ? '<div class="small-note">아직 기록이 적어서 참고만! 쌓일수록 정확해져.</div>' : ''}</div>` : ''}
-  <div class="card"><div class="stitle">RIG <span>리그별</span></div>${hbars(rig, x => x.k, x => x.n, x => `${x.n}수 · 평균 ${x.avg}cm`)}</div>
+  ${MODE === 'trout' ? (() => { const col = groupCount(cs, c => c.color).filter(x => x.k).slice(0, 10); return col.length ? `<div class="card"><div class="stitle">COLOR <span>컬러별 마릿수</span></div>${col.map(x => `<div class="tcol"><i class="cdot" style="background:${tColHex(x.k)}"></i><b>${esc(x.k)}</b><div class="tbar"><i style="width:${Math.round(x.n / col[0].n * 100)}%;background:${tColHex(x.k)}"></i></div><em>${x.n}</em></div>`).join('')}</div>` : ''; })() : ''}
+  <div class="card"><div class="stitle">${MODE === 'trout' ? 'RIG <span>채비별</span>' : 'RIG <span>리그별</span>'}</div>${hbars(rig, x => x.k, x => x.n, x => MODE === 'trout' ? `${x.n}수` : `${x.n}수 · 평균 ${x.avg}cm`)}</div>
   ${lure.length ? `<div class="card"><div class="stitle">LURE <span>루어 TOP 5</span></div>${hbars(lure, x => lureName(x.k), x => x.n, x => `${x.n}수 · 최대 ${x.max}cm`)}</div>` : ''}
   ${wts.length ? `<div class="card"><div class="stitle">WATER TEMP <span>수온대별 출조당 마릿수</span></div>${hbars(wts, x => x.k, x => x.per, x => `${x.per.toFixed(1)}수 (${x.trips}회)`)}
     <div class="small-note">수온을 입력한 출조만 계산해.</div></div>` : ''}
@@ -2681,7 +2738,7 @@ function drawISpool(p, fill, col){
 function vGear(){
   const list = gearSetups(), st = curGear();
   const head = `<div class="head"><div><h1 class="t">장비</h1><div class="sub pf" style="font-size:8px;margin-top:6px">INVENTORY</div></div>
-    <div class="hbtns"><button class="sync" data-act="tabQuest">📜 퀘스트${qReady().length ? ` <i class="qnum">${qReady().length}</i>` : ''}</button><button class="sync" data-act="settings">⚙ 관리</button>${syncBar()}</div></div>`;
+    <div class="hbtns">${MODE === 'trout' ? '' : `<button class="sync" data-act="tabQuest">📜 퀘스트${qReady().length ? ` <i class="qnum">${qReady().length}</i>` : ''}</button>`}<button class="sync" data-act="settings">⚙ 관리</button>${syncBar()}</div></div>`;
   if (!st) return head + `<div class="card"><div class="empty">${img('cat:boo', 4)}아직 세팅이 없어!<br><button class="pbtn small" data-act="gearNew" style="margin-top:12px">+ 세팅 만들기</button></div></div>`;
   const rod = byId('Tackle', st.rod_id), reel = byId('Tackle', st.reel_id), line = byId('Tackle', st.line_id);
   const li = lineInfo(st), ss = setupStats(st.setup_id), sb = setBonus(st), nm = needMaint(), PL = playerLv(), me = myChar();
@@ -3534,6 +3591,17 @@ document.addEventListener('click', async e => {
     case 'loDrop': if (confirmTap('loDrop')) { write('Setups', { setup_id: gq.id, active:'N' }); gearSel = ''; hideSheet(); render(); say('세팅을 해체했어', 'dende'); } break;
     case 'bite': addBite(el.dataset.k, trip && trip.trip_id, true); break;
     case 'voice': openVoice(); break;
+    case 'modeSw': setMode(el.dataset.v); break;
+    case 'tPlus': tPlus(); break;
+    case 'tqOpen': tqOpen = tqOpen === el.dataset.k ? '' : el.dataset.k; tNewLure = false; render(); break;
+    case 'tqSet': TQ[el.dataset.k] = el.dataset.v; tqSave(); tqOpen = ''; render(); break;
+    case 'tColAdd': { const v = (($('#tColIn') || {}).value || '').trim(); if (v) { TQ.color = v; tqSave(); tqOpen = ''; render(); } break; }
+    case 'tNewLure': tNewLure = !tNewLure; render(); setTimeout(() => { const i = $('#tlBrand'); if (i) i.focus(); }, 50); break;
+    case 'tLureAdd': tLureAdd(); break;
+    case 'tNewMeth': tNewMeth = !tNewMeth; render(); setTimeout(() => { const i = $('#tMethIn'); if (i) i.focus(); }, 50); break;
+    case 'tMethAdd': { const v = (($('#tMethIn') || {}).value || '').trim(); if (!v) break;
+      if (!tMethods().includes(v)) write('Options', { option_id: 'TM' + stamp(), group: '송어채비', value: v, order: String(100 + opts('송어채비').length), active: 'Y' });
+      TQ.method = v; tqSave(); tNewMeth = false; tqOpen = ''; render(); say(`새 채비 '${v}' 추가!`, 'dende'); break; }
     case 'vMic': case 'vAgain': clearInterval(VC && VC.tick); vListen(); break;
     case 'vClose': closeVoice(); break;
     case 'vOk': clearInterval(VC && VC.tick); vCommit(); break;
@@ -3597,6 +3665,7 @@ document.addEventListener('click', async e => {
 });
 let qPrev = 'home', beastPrev = 'stats';
 function beastBanner(){
+  if (MODE === 'trout') return '';
   const cs = rows('Catches').filter(c => +c.length_cm); if (!cs.length) return '';
   const got = new Set(cs.map(c => monTier(c.length_cm))).size, top = cs.reduce((a, c) => +c.length_cm > +a.length_cm ? c : a);
   return `<button class="sbanner beast" data-act="tabBeast"><span class="pf">BESTIARY</span><b>👾 몬스터 도감 ${cs.length}마리 · 등급 ${got}/${MON.length}</b>${monImg(top, 2)}</button>`;
@@ -3740,19 +3809,22 @@ function vListen(){
 }
 function vHandle(text){
   if (!VC) return;
-  const p = parseVoice(text);
+  const p = MODE === 'trout' ? parseTroutVoice(text) : parseVoice(text);
   if (!p.kind) { VC.state = 'type'; VC.note = `"${text}" — 무슨 말인지 모르겠어. 예) 38센치 프리리그`; drawVoice(); return; }
   VC.p = p; VC.state = 'result';
   if (p.kind === 'status') { drawVoice(); coachAsk(); return; }
   const t = curTrip();
-  if (p.kind === 'catch' && t) { VC.cf = catchForm(t); VC.src = vApply(VC.cf, p); }
-  VC.left = 4; drawVoice(); vCountdown();
+  if (p.kind === 'catch' && t) { VC.cf = catchForm(t); VC.src = vApply(VC.cf, p); if (MODE === 'trout') { if (p.color) VC.cf.color = p.color; if (p.method) VC.cf.rig = p.method; } }
+  VC.left = MODE === 'trout' && p.kind === 'tplus' ? 2 : 4; drawVoice(); vCountdown();
 }
 function vCountdown(){
   clearInterval(VC.tick);
   VC.tick = setInterval(() => { if (!VC) return; VC.left--; if (VC.left <= 0) { clearInterval(VC.tick); vCommit(); } else { const b = $('#vLeft'); if (b) b.textContent = VC.left; } }, 1000);
 }
 function vSummary(p){
+  if (p.kind === 'tplus' || p.kind === 'tq') { const c = p.color || TQ.color, m = p.method || TQ.method;
+    return p.kind === 'tplus' ? `<div class="vlen">🌈 <b>+1</b> 송어</div><div class="vsub">${esc([c, m].filter(Boolean).join(' · '))}</div>` : `🎨 지금 → <b>${esc([c, m].filter(Boolean).join(' · '))}</b>`; }
+  if (p.kind === 'catch' && VC && VC.cf && MODE === 'trout') return `<div class="vlen">🌈 <b>${p.len}</b>cm</div><div class="vsub">${esc([VC.cf.color, VC.cf.rig].filter(Boolean).join(' · '))}</div>`;
   if (p.kind === 'catch' && VC && VC.cf) {
     const f = VC.cf, src = VC.src || {}, st = byId('Setups', f.setup_id), rod = st && byId('Tackle', st.rod_id), lure = byId('Lures', f.lure_id);
     const tag = k => src[k] === 'voice' ? '<em class="vsrc on">🎤 말한 대로</em>' : src[k] === 'preset' ? '<em class="vsrc">세팅 채비</em>' : '<em class="vsrc">직전 그대로</em>';
@@ -3781,7 +3853,7 @@ function drawVoice(){
       <div class="vbtns"><button class="pbtn" data-act="vOk">✓ 지금 저장</button>${VC.p.kind === 'catch' ? '<button class="pbtn ghost" data-act="vEdit">✏ 고쳐서</button>' : ''}<button class="pbtn ghost" data-act="vAgain">↺ 다시</button></div>`}` : ''}
     ${st === 'type' ? `${VC.note ? `<div class="vnote">${esc(VC.note)}</div>` : ''}<button class="vmic" data-act="vMic">🎤</button>` : ''}
     <div class="inline vtype"><input class="t" id="vIn" placeholder="또는 여기에: 38 프리리그 / 입질 / 놓침"><button data-act="vType">확인</button></div>
-    <div class="vhint">예) <b>38센치 오로치 프리리그</b> · <b>2번 세팅 마흔둘 호그웜</b> · <b>입질</b> · <b>놓쳤다</b> · <b>레반테로 바꿈</b> · <b>지금 어때?</b></div>
+    <div class="vhint">${MODE === 'trout' ? '예) <b>잡았다</b> · <b>핑크로 바꿈</b> · <b>올리브 스푼 히트</b> · <b>42센치</b> · <b>놓쳤다</b> · <b>지금 어때?</b></div><div class="vhint" style="display:none">' : ''}예) <b>38센치 오로치 프리리그</b> · <b>2번 세팅 마흔둘 호그웜</b> · <b>입질</b> · <b>놓쳤다</b> · <b>레반테로 바꿈</b> · <b>지금 어때?</b></div>
     <button class="pbtn ghost small" data-act="vClose">닫기</button></div>`;
 }
 function vEdit(){
@@ -3814,6 +3886,9 @@ function undoBar(label, fn){
 async function vCommit(){
   if (!VC || !VC.p) return;
   const p = VC.p, pre = VC.cf, t = curTrip(); closeVoice(); if (!t) return;
+  if (p.kind === 'tplus' || p.kind === 'tq') { if (p.color) TQ.color = p.color; if (p.method) TQ.method = p.method; tqSave();
+    if (p.kind === 'tplus') { tPlus(); speak('플러스 원!'); } else { render(); const m = `지금 ${[TQ.color, TQ.method].filter(Boolean).join(' ')}로 기억할게!`; say(m, 'dende'); speak(m); } return; }
+  if (MODE === 'trout' && (p.color || p.method)) { if (p.color) TQ.color = p.color; if (p.method) TQ.method = p.method; tqSave(); }
   const today = (t.setup_ids || '').split(',').filter(Boolean);
   const setLast = () => { const prev = { ...last };
     if (p.setup_id) { const st = byId('Setups', p.setup_id); last.setup_id = p.setup_id; if (st && st.default_rig && !p.rig) last.rig = st.default_rig; if (st && st.rig_lure_id && !p.lure_id) last.lure_id = st.rig_lure_id;
@@ -3964,7 +4039,7 @@ function coachTick(wxOnly){
   if (wxOnly) return coRefresh();
   // 2) 연타: 20분에 2수 이상
   const cs = tripCatches(t.trip_id), hot = cs.filter(c => now - hmMs(t, c.time) < 20 * 60e3);
-  if (hot.length >= 2) fire('hot', 40 * 60e3, '🔥', `20분에 ${hot.length}수! 무리가 들어왔어. 같은 코스·같은 채비로 계속 쳐!`);
+  if (hot.length >= 2) fire('hot', 40 * 60e3, '🔥', MODE === 'trout' ? `20분에 ${hot.length}마리! 지금 컬러·레인지 그대로 계속!` : `20분에 ${hot.length}수! 무리가 들어왔어. 같은 코스·같은 채비로 계속 쳐!`);
   // 3) 놓침 연속
   const miss = tripBites(t.trip_id).filter(b => b.kind === '놓침' && now - hmMs(t, b.time) < 40 * 60e3).length;
   if (miss >= 2) fire('miss', 40 * 60e3, '🎣', `최근 놓침 ${miss}번! 바늘 끝 확인하고, 훅셋은 한 박자 늦게·라인 팽팽히. 드랙도 체크!`);
@@ -3973,6 +4048,10 @@ function coachTick(wxOnly){
   if (!once && q >= 30 && now - C.lastNudge >= 30 * 60e3) {
     const s = coSuggest(t), gold = W && W.sun && W.sun.set > now ? Math.round((W.sun.set - 60 * 60e3 - now) / 60000) : null;
     let msg;
+    if (MODE === 'trout') { const tc = groupCount(tripCatches(t.trip_id), c => c.color).filter(x => x.k && x.k !== TQ.color)[0], pc = groupCount((DB.Catches || []).filter(c => isTR(c.trip_id) && c.trip_id !== t.trip_id), c => c.color).filter(x => x.k && x.k !== TQ.color)[0];
+      msg = q < 60 ? `${q}분째 조용해… 컬러 바꿔볼래? ${tc ? `오늘은 ${tc.k}로 ${tc.n}마리 나왔어` : pc ? `지난번엔 ${pc.k}가 ${pc.n}마리로 최고였어` : '밝은 색 ↔ 어두운 색으로 크게 바꿔봐'} (지금 ${TQ.color || '-'})`
+        : q < 90 ? `${q}분 무입질. 카운트다운을 바꿔서 레인지(수심)를 바꿔보거나, 스푼 무게를 한 단계 바꿔봐!` : `${q}분째… 자리 옮기거나 방식을 바꿔보자 (지금 ${TQ.method || '-'}). 방류 시간도 확인해봐!`;
+      C.lastNudge = now; coSave(); coachSay('🐱', msg); coRefresh(); return; }
     if (q < 60) msg = `${q}분째 조용해… ${s.why}. ${s.setup ? s.setup + '로 ' : ''}${s.rig} 던져볼래?${s.cur && s.cur !== s.rig ? ` (지금 ${s.cur})` : ''}`;
     else if (q < 90) msg = `${q}분 무입질. 자리를 30m만 옮기거나 수심을 ${s.depth || '바꿔서'} 쪽으로! 액션은 ${s.act || '바꿔서'}`;
     else msg = `${q}분째… 물 한 잔 마시고 리셋!${gold != null && gold > 0 && gold < 240 ? ` 해질녘 골든타임까지 ${gold}분 남았어` : ' 다음 피딩 타임은 꼭 온다'}`;
@@ -4154,6 +4233,7 @@ function qRow(q){
     ${q.claimed ? '<div class="qok">✓</div>' : q.done ? `<button class="qclaim" data-act="qClaim" data-id="${esc(q.qid)}">보상<br>받기!</button>` : ''}</div>`;
 }
 function vQuestCard(){
+  if (MODE === 'trout') return '';
   const qs_ = questList(), w = qs_.filter(q => q.tier === 'W'), ready = qs_.filter(q => q.done && !q.claimed).length, P = qPeriods();
   return `<div class="stitle">QUEST <span>이번 주 ${P.W.label}</span></div>
     ${w.map(qRow).join('')}
@@ -4367,6 +4447,169 @@ function fogStat(){
   return `🌫 밝힌 땅 <b>${km2 < 1 ? km2.toFixed(2) : km2.toFixed(1)}㎢</b> · 포인트 ${spots}곳${fogTrail.length ? ` · 걸어서 ${fogTrail.length}칸` : ''}`;
 }
 
+/* ═════════ 🌈 송어 모드 — 관리형 송어터, +1 빠른 카운트 ═════════ */
+// 송어 출조는 trip_id 끝 '-TR'로 구분 (시트 구조·백엔드 변경 없음). 데이터는 rows()에서 모드별로 걸러짐
+const T_METHODS_DEF = ['스푼', '크랭크(F)', '크랭크(SS)', '크랭크(FS)', '마커(웜)', '마커(살몬에그)'];
+const tMethods = () => [...new Set([...T_METHODS_DEF, ...opts('송어채비')])];
+let tNewMeth = false;
+// 말로 할 때: '플로팅'·'에프' → 크랭크(F), '에스에스'·'슬로우' → 크랭크(SS), '에프에스'·'패스트' → 크랭크(FS), '웜' → 마커(웜), '에그·살몬·연어알' → 마커(살몬에그)
+const T_METH_SAY = [[/에프에스|패스트|fs/i, '크랭크(FS)'], [/에스에스|슬로우|ss/i, '크랭크(SS)'], [/플로팅|크랭크\s*에프|크랭크f/i, '크랭크(F)'], [/살몬|연어|에그/, '마커(살몬에그)'], [/웜/, '마커(웜)'], [/스푼/, '스푼']];
+function tMethSay(s){
+  const custom = opts('송어채비').slice().sort((a, b) => b.length - a.length).find(m => s.includes(m.replace(/\s+/g, '')));
+  if (custom) return custom;
+  const hit = T_METH_SAY.find(([re]) => re.test(s)); if (hit) return hit[1];
+  if (/크랭크/.test(s)) return /^크랭크/.test(TQ.method || '') ? TQ.method : '크랭크(F)';
+  return '';
+}
+const T_COLORS = ['펄핑크', '핑크', '오렌지', '올리브', '카키', '브라운', '블랙', '골드', '실버', '펄화이트', '차트', '레드'];
+const T_COLHEX = { 펄핑크:'#ffb3d1', 핑크:'#ff7ab0', 오렌지:'#ff9a3c', 올리브:'#8a9a3a', 카키:'#a39a6a', 브라운:'#8a5a3a', 블랙:'#2a2a2a', 골드:'#e8b830', 실버:'#c8d0d8', 펄화이트:'#f4f0e8', 차트:'#d4f03a', 레드:'#e04040', 그린:'#4ab04a', 화이트:'#ffffff', 퍼플:'#9a6ad8', 블루:'#4a8ae0' };
+const tColHex = c => T_COLHEX[c] || T_COLHEX[Object.keys(T_COLHEX).find(k => String(c || '').includes(k))] || '#9aa0b0';
+const TROUT_ROWS = [
+  '.......DDDD.......',
+  '......DOKOODD.....',
+  'DD...DOOOOKOODD...',
+  'DOD.DOKOOOOOKOOD..',
+  'DOODRRRRRRRRRRRWPD',
+  'DOODRRRRRRRRRRRRRM',
+  'DOD.DBBBBBBBBBBBMM',
+  '.DD..DBBBBBBBBBD..',
+  '......DF...DF.....',
+];
+const TROUT_PAL = { D:'#2b3a4a', O:'#7d8f6a', K:'#1a1a1a', R:'#ef8fb0', W:'#f4f4f4', P:'#111', M:'#a0485a', B:'#eef0f2', F:'#9aa58a' };
+let TQ = { method:'스푼', lure_id:'', color:'펄핑크', ...load('bl_tq', {}) };
+if (!T_METHODS_DEF.includes(TQ.method) && ['크랭크', '미노', '웜', '마커', '기타'].includes(TQ.method)) TQ.method = { 크랭크:'크랭크(F)', 웜:'마커(웜)', 마커:'마커(웜)' }[TQ.method] || '스푼';
+const tqSave = () => save('bl_tq', TQ);
+let tqOpen = '', tNewLure = false;
+const troutLures = () => active('Lures').filter(l => String(l.category || '').startsWith('송어'));
+function tColors(){
+  const seen = groupCount(rows('Catches'), c => c.color).map(x => x.k).filter(Boolean);   // 송어 모드에선 송어 조과만
+  return [...new Set([...seen, ...T_COLORS, TQ.color].filter(Boolean))];
+}
+function tLureLabel(l){ if (!l) return ''; return [l.brand, l.name, l.weight && (/g$/i.test(l.weight) ? l.weight : l.weight + 'g')].filter(Boolean).join(' '); }
+function setMode(m){
+  const t = trip && (DB.Trips || []).find(x => x.trip_id === trip.trip_id);
+  if (t && isTR(t.trip_id) !== (m === 'trout')) return say('출조 중엔 모드를 못 바꿔! 출조 끝내고 바꿔줘', 'dende');
+  MODE = m; save('bl_mode', MODE); DBV++; applyMode(); view = 'home'; render(); window.scrollTo(0, 0);
+  say(m === 'trout' ? '🌈 송어 모드! 오늘은 무지개송어 잡자!' : '🐟 배스 모드로 돌아왔어!', m === 'trout' ? 'boo' : 'dende');
+}
+function applyMode(){ document.body.classList.toggle('trout', MODE === 'trout'); }
+// 출조 중 화면 — +1 카운트
+function tHourly(cs){
+  const ts = cs.map(c => c.time).filter(Boolean).sort(); if (!ts.length) return '';
+  const toM = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const lo = Math.floor(toM(ts[0]) / 30) * 30, hi = Math.max(lo + 30, Math.ceil((toM(hm()) + 1) / 30) * 30);
+  const bins = []; for (let m = lo; m < hi; m += 30) bins.push({ m, n: cs.filter(c => c.time && toM(c.time) >= m && toM(c.time) < m + 30).length });
+  const mx = Math.max(1, ...bins.map(b => b.n));
+  return `<div class="thist">${bins.slice(-16).map(b => `<div><i style="height:${Math.round(b.n / mx * 100)}%" class="${b.n === mx && b.n ? 'top' : ''}"></i><b>${b.n || ''}</b><span>${b.m % 60 ? '' : pad(b.m / 60 | 0)}</span></div>`).join('')}</div>`;
+}
+function vTroutTrip(){
+  const t = curTrip(), cs = tripCatches(t.trip_id), bs = tripBites(t.trip_id), br = biteRate(cs, bs);
+  const [h, m] = (t.start || '0:0').split(':').map(Number), st = new Date(); st.setHours(h, m, 0, 0);
+  const hrs = Math.max(.5, (Date.now() - st) / 3600e3), lure = byId('Lures', TQ.lure_id), big = cs.reduce((a, c) => Math.max(a, +c.length_cm || 0), 0);
+  const col = groupCount(cs, c => c.color).filter(x => x.k), meth = groupCount(cs, c => c.rig).filter(x => x.k);
+  const recent = cs.slice(-1)[0];
+  const tl = troutLures().filter(l => !TQ.method || l.category === '송어 ' + TQ.method || l.category === '송어');
+  return `<div class="head"><div><div class="sub">${esc(t.date)} · ${esc(spotName(t.spot_id))}</div><h1 class="t">${esc(t.start)} ~ <span class="pf blink" style="font-size:10px;color:var(--accent)">LIVE</span></h1></div>${syncBar()}</div>
+  ${scene(true, 'TROUT TIME')}
+  <div class="stats"><div class="stat"><b class="tcnt">${cs.length}</b><span>마릿수</span></div>
+    <div class="stat"><b>${(cs.length / hrs).toFixed(1)}</b><span>시간당</span></div>
+    <div class="stat"><b id="elapsed">${elapsed(t)}</b><span>경과</span></div></div>
+  <button class="pbtn tplus" data-act="tPlus">${img('bass', 4)}<b>+1 송어!</b><span class="pf">${esc([TQ.color, TQ.method].filter(Boolean).join(' · '))}</span></button>
+  <div class="tqrow"><button class="tqcur" data-act="tqOpen" data-k="method"><span>채비</span><b>${esc(TQ.method || '-')}</b></button>
+    <button class="tqcur" data-act="tqOpen" data-k="lure"><span>루어</span><b>${esc(lure ? tLureLabel(lure) : '선택 안 함')}</b></button>
+    <button class="tqcur" data-act="tqOpen" data-k="color"><span>컬러</span><b><i class="cdot" style="background:${tColHex(TQ.color)}"></i>${esc(TQ.color || '-')}</b></button></div>
+  ${tqOpen === 'method' ? `<div class="chips tqchips">${tMethods().map(x => `<button class="chip ${TQ.method === x ? 'on' : ''}" data-act="tqSet" data-k="method" data-v="${esc(x)}">${esc(x)}</button>`).join('')}<button class="chip add" data-act="tNewMeth">+ 채비 추가</button></div>
+    ${tNewMeth ? `<div class="inline"><input class="t" id="tMethIn" placeholder="새 채비 (예: 미노(S), 마커(떡밥))"><button data-act="tMethAdd">추가</button></div>` : ''}` : ''}
+  ${tqOpen === 'color' ? `<div class="chips tqchips">${tColors().map(x => `<button class="chip ${TQ.color === x ? 'on' : ''}" data-act="tqSet" data-k="color" data-v="${esc(x)}"><i class="cdot" style="background:${tColHex(x)}"></i>${esc(x)}</button>`).join('')}</div>
+    <div class="inline"><input class="t" id="tColIn" placeholder="새 컬러 (예: 형광 오렌지)"><button data-act="tColAdd">추가</button></div>` : ''}
+  ${tqOpen === 'lure' ? `<div class="chips tqchips"><button class="chip ${!TQ.lure_id ? 'on' : ''}" data-act="tqSet" data-k="lure_id" data-v="">선택 안 함</button>${tl.map(l => `<button class="chip ${TQ.lure_id === l.lure_id ? 'on' : ''}" data-act="tqSet" data-k="lure_id" data-v="${esc(l.lure_id)}">${esc(tLureLabel(l))}</button>`).join('')}
+      <button class="chip add" data-act="tNewLure">+ 새 루어</button></div>
+    ${tNewLure ? `<div class="tnew"><input class="t" id="tlBrand" placeholder="브랜드 (예: 노아)"><input class="t" id="tlName" placeholder="이름 (예: 스푼, 미노 등)"><input class="t" id="tlW" inputmode="decimal" placeholder="무게 g (예: 1.5)"><button class="pbtn small" data-act="tLureAdd">${esc(TQ.method || '송어')}용 루어 추가</button></div>` : ''}` : ''}
+  <div class="tbtns"><button class="bbtn" data-act="bite" data-k="입질">💥 입질</button><button class="bbtn miss" data-act="bite" data-k="놓침">💨 놓침</button><button class="bbtn big" data-act="catch">📏 큰 놈!</button></div>
+  <button class="micbtn" data-act="voice">${img('cat:dende', 2)}<b>🎤 덴데야! 말로 기록</b><span>"잡았다" · "핑크로 바꿈"</span></button>
+  <div class="card"><div class="stitle">HIT COLOR <span>오늘 잘 먹힌 컬러</span></div>
+    ${col.length ? col.slice(0, 6).map((x, i) => `<div class="tcol"><i class="cdot" style="background:${tColHex(x.k)}"></i><b>${esc(x.k)}</b><div class="tbar"><i style="width:${Math.round(x.n / col[0].n * 100)}%;background:${tColHex(x.k)}"></i></div><em>${x.n}</em>${i === 0 && x.n >= 2 ? '<span class="tbest">HIT!</span>' : ''}</div>`).join('')
+      : '<div class="small-note">+1 할 때마다 지금 컬러가 기록돼. 컬러 로테이션 비교에 써!</div>'}
+    ${meth.length > 1 ? `<div class="sub" style="margin-top:8px">채비: ${meth.map(x => `${esc(x.k)} ${x.n}`).join(' · ')}</div>` : ''}</div>
+  ${cs.length ? `<div class="card"><div class="stitle">BITE TIME <span>30분 단위</span></div>${tHourly(cs)}</div>` : ''}
+  <div class="card"><div class="stitle">TODAY'S SHOT <span>언제든 넣고 바꿀 수 있어</span></div><div class="kshots">${kslot(t.trip_id, 'scene')}${kslot(t.trip_id, 'selfie')}</div></div>
+  <div class="card coach" id="coachCard">${vCoach()}</div>
+  <div class="card"><div class="stitle">CATCH LOG <span>${cs.length}수${big ? ` · 최대 ${big}cm` : ''}${bs.length ? ` · 입질 ${br.bi} · 놓침 ${br.mi}` : ''}</span></div>
+    <div class="list">${cs.length || bs.length ? [...cs.map((c, i) => ({ c, i, t: c.time || '' })), ...bs.map(b => ({ b, t: b.time || '' }))].sort((x, y) => y.t.localeCompare(x.t) || (y.i || 0) - (x.i || 0)).slice(0, 40).map(({ c, b, i }) => b ? biteRow(b, 'delBite') : `
+      <div class="row" data-act="editCatch" data-id="${esc(c.catch_id)}">
+        <div class="len tno">${+c.length_cm ? `${esc(c.length_cm)}<small>cm</small>` : `#${i + 1}`}</div>
+        <div class="meta"><b>${esc(c.time)}</b> · <i class="cdot" style="background:${tColHex(c.color)}"></i>${esc(c.color || '컬러 미정')} · ${esc([c.rig, lureName(c.lure_id)].filter(Boolean).join(' · '))}${c.memo ? `<br>📝 ${esc(c.memo)}` : ''}</div></div>`).join('')
+      : `<div class="empty">${img('cat:dende', 3)}첫 송어를 기다리는 중…</div>`}</div>
+    ${cs.length > 40 ? `<div class="small-note">최근 40개만 보여줘</div>` : ''}</div>
+  <button class="pbtn ghost" data-act="end">출조 종료</button>`;
+}
+const T_CHEER = { 1:'첫 송어! 오늘 시작이 좋아!', 5:'벌써 5마리! 컬러 맞췄다!', 10:'10마리 돌파!! 송어 장인!', 20:'20마리!? 덴데가 놀랐어!', 30:'30마리… 송어터 사장님 긴장한다', 50:'50마리 전설 달성!!' };
+function tPlus(){
+  const t = curTrip(); if (!t) return;
+  const base = 'C' + t.trip_id.slice(1) + '-';
+  const n = rows('Catches').filter(c => (c.catch_id || '').startsWith(base)).reduce((m, c) => Math.max(m, parseInt(c.catch_id.slice(base.length), 10) || 0), 0);
+  const id = base + pad(n + 1);
+  const today = (t.setup_ids || '').split(',').filter(Boolean), sid = today.includes(last.setup_id) ? last.setup_id : today[0] || '';
+  const row = { catch_id: id, trip_id: t.trip_id, time: hm(), length_cm: '', setup_id: sid, lure_id: TQ.lure_id || '', rig: TQ.method || '', color: TQ.color || '', released: 'Y', memo: '' };
+  if (pos) { row.lat = pos.lat.toFixed(6); row.lng = pos.lng.toFixed(6); }
+  write('Catches', row); render();
+  const cnt = tripCatches(t.trip_id).length;
+  try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+  const b = document.querySelector('.tplus'); if (b) { const f = document.createElement('i'); f.className = 'tpop'; f.textContent = '+1'; b.appendChild(f); setTimeout(() => f.remove(), 900); }
+  if (T_CHEER[cnt]) { say(T_CHEER[cnt], cnt >= 10 ? 'boo' : 'dende', 3000); speak(T_CHEER[cnt]); } else if (cnt % 5 === 0) { say(`${cnt}마리!`, 'dende'); }
+  undoBar(`+1 (${cnt}마리째)`, () => { remove('Catches', id); render(); say('방금 +1 지웠어', 'dende'); });
+  setTimeout(() => coachTick(), 1500);
+  return id;
+}
+function tLureAdd(){
+  const brand = ($('#tlBrand') || {}).value || '', name = ($('#tlName') || {}).value || '', w = (($('#tlW') || {}).value || '').replace(/g$/i, '');
+  if (!name.trim() && !brand.trim()) return say('루어 이름을 써줘!', 'dende');
+  const id = nextId('Lures', 'L', 3);
+  write('Lures', { lure_id: id, category: '송어 ' + (TQ.method || '기타'), brand: brand.trim(), name: (name.trim() || TQ.method || '루어'), weight: w.trim(), color: '', default_rig: TQ.method || '', active: 'Y' });
+  TQ.lure_id = id; tqSave(); tNewLure = false; tqOpen = ''; render(); say('새 루어 등록!', 'dende');
+}
+// 홈 (송어)
+function vTroutHome(){
+  const trips = tripsDesc(), all = rows('Catches');
+  const best = trips.reduce((a, t) => { const n = tripCatches(t.trip_id).length; return n > a.n ? { n, t } : a; }, { n: 0, t: null });
+  const mon = ymd().slice(0, 7), monCnt = all.filter(c => { const t = byId('Trips', c.trip_id); return t && (t.date || '').startsWith(mon); }).length;
+  const col = groupCount(all, c => c.color).filter(x => x.k).slice(0, 5);
+  return `<div class="head"><div><div class="logo pf">TROUT <em>LOG</em></div><div class="tag">덴데 & 부우의 송어 조행기</div></div><div class="hbtns"><button class="sync modesw" data-act="modeSw" data-v="bass">🐟 배스 모드</button>${syncBar()}</div></div>
+  ${scene()}
+  <button class="pbtn start-btn tstart" data-act="start"><b>🌈 송어 출조 시작</b><span class="pf blink" style="font-size:8px">PRESS START</span></button>
+  <button class="pbtn small dark" data-act="pastTrip">+ 지난 송어 출조 추가</button>
+  ${photoCount ? `<button class="pbtn small dark" data-act="upPhotos">📷 사진 ${photoCount}장 업로드 <span class="sub">(와이파이에서)</span></button>` : ''}
+  <div class="card"><div class="stitle">RECORD</div>
+    <div class="stats"><div class="stat"><b>${trips.length}</b><span>출조</span></div>
+      <div class="stat"><b>${all.length}</b><span>총 마릿수</span></div>
+      <div class="stat"><b class="gold">${best.n || '-'}</b><span>하루 최다</span></div></div>
+    <div class="sub" style="margin-top:10px;text-align:center">이번 달 ${monCnt}수${trips.length ? ` · 출조당 ${(all.length / trips.length).toFixed(1)}수` : ''}</div></div>
+  ${col.length ? `<div class="card"><div class="stitle">HIT COLOR <span>지금까지 잘 먹힌 컬러</span></div>${col.map(x => `<div class="tcol"><i class="cdot" style="background:${tColHex(x.k)}"></i><b>${esc(x.k)}</b><div class="tbar"><i style="width:${Math.round(x.n / col[0].n * 100)}%;background:${tColHex(x.k)}"></i></div><em>${x.n}</em></div>`).join('')}</div>` : ''}
+  <div class="card"><div class="stitle">RECENT TRIPS</div>
+    <div class="list">${trips.length ? trips.slice(0, 12).map(t => {
+      const cs = tripCatches(t.trip_id), tc = groupCount(cs, c => c.color).filter(x => x.k)[0];
+      return `<div class="row" data-act="openBrief" data-id="${esc(t.trip_id)}">
+        <div class="len">${cs.length}<small>수</small></div>
+        <div class="meta"><b>${esc(t.date)} · ${esc(spotName(t.spot_id))}</b><br>${tc ? `<i class="cdot" style="background:${tColHex(tc.k)}"></i>${esc(tc.k)} ${tc.n}수 · ` : ''}${esc(t.summary || t.weather || '')}</div>
+        <span class="badge ${t.status !== '정리완료' ? 'warn' : ''}">${esc(t.status || '')}</span></div>`;
+    }).join('') : `<div class="empty">${img('cat:boo:sleep', 4)}아직 송어 출조 기록이 없어… zzZ<br>내일 첫 송어 잡으러 가자!</div>`}</div></div>
+  <footer>DEVELOPED BY DONGGU KANG<br>DENDE & BOO FOREVER</footer>`;
+}
+// 음성: 송어 모드 명령
+function parseTroutVoice(raw){
+  const t = String(raw || '').trim(), s = t.replace(/\s+/g, ''), o = { raw: t, kind: '' };
+  const col = tColors().slice().sort((a, b) => b.length - a.length).find(c => s.includes(c.replace(/\s+/g, '')));
+  const meth = tMethSay(s);
+  if (col) o.color = col; if (meth) o.method = meth;
+  if (/놓쳤|놓침|털렸|빠졌|떨궜|떨어졌|바렸/.test(s)) o.kind = '놓침';
+  else { const p = parseVoice(raw); if (p.kind === 'catch') { o.kind = 'catch'; o.len = p.len; }
+    else if (/잡았|한마리|플러스|히트|추가|걸었|올렸/.test(s)) o.kind = 'tplus';
+    else if (/입질|툭|톡/.test(s)) o.kind = '입질';
+    else if (/상황|어때|코치/.test(s)) o.kind = 'status';
+    else if (col || meth) o.kind = 'tq'; }
+  return o;
+}
+
 /* ═════════ 별 배경 ═════════ */
 (function(){
   const c = $('#stars'); let h = '';
@@ -4382,6 +4625,7 @@ function fogStat(){
 window.BL = { spr, drawCat, drawMini };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (trip) startGPS();
+applyMode();
 render();
 if (view === 'loading') boot(); else { refreshPhotos(); flush(); }
 </script>
