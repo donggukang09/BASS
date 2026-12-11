@@ -702,6 +702,9 @@ body.trout .start-btn.tstart{background:linear-gradient(135deg,#ff7ab0,#ffb36b 4
 .thist i{display:block;width:100%;background:#4a8aa8;min-height:2px}.thist i.top{background:#ff9ac4}
 .thist b{position:absolute;top:-2px;font-family:'Press Start 2P',monospace;font-size:7px;color:#cfe8f4;font-weight:normal}.thist span{font-size:9px;color:#8ab0c8;height:12px}
 .len.tno{font-size:14px}
+.modeseg{display:grid;grid-template-columns:1fr 1fr;margin:-4px 0 12px;border:2px solid var(--line);background:#0c1226;clip-path:var(--notch)}
+.modeseg button{font-family:'Galmuri11',sans-serif;font-size:15px;padding:10px 0;background:transparent;color:var(--sub);border:0}
+.modeseg button.on{background:#e94560;color:#fff}body.trout .modeseg button.on{background:linear-gradient(90deg,#ff7ab0,#7fe0e8);color:#1a1030}
 </style>
 </head>
 <body>
@@ -1146,7 +1149,8 @@ function syncBar(){
   const label = flushing ? '전송 중' : !navigator.onLine ? '오프라인' : lastErr ? '전송 오류' : '온라인';
   return `<button class="sync ${cls}" data-act="flush"><span class="dot"></span>${label} · 대기 ${queue.length}${failed ? ` (실패 ${failed})` : ''}${photoCount ? ` · 📷${photoCount}` : ''}</button>`;
 }
-function updateSync(){ document.querySelectorAll('.sync').forEach(el => el.outerHTML = syncBar()); }
+function updateSync(){ document.querySelectorAll('.sync[data-act="flush"]').forEach(el => el.outerHTML = syncBar()); }
+const modeSeg = () => `<div class="modeseg"><button class="${MODE === 'trout' ? '' : 'on'}" data-act="modeSw" data-v="bass">🐟 배스</button><button class="${MODE === 'trout' ? 'on' : ''}" data-act="modeSw" data-v="trout">🌈 송어</button></div>`;
 
 function chips(f, k, list, multi){
   const form = forms()[f], cur = form[k];
@@ -1251,7 +1255,8 @@ function vHome(){
   const max = all.reduce((m, c) => Math.max(m, +c.length_cm || 0), 0);
   const mon = ymd().slice(0, 7);
   const monCnt = all.filter(c => { const t = byId('Trips', c.trip_id); return t && (t.date || '').startsWith(mon); }).length;
-  return `<div class="head"><div><div class="logo pf">BASS <em>LOG</em></div><div class="tag">덴데 & 부우의 배스 조행기</div></div><div class="hbtns"><button class="sync modesw" data-act="modeSw" data-v="trout">🌈 송어 모드</button>${syncBar()}</div></div>
+  return `<div class="head"><div><div class="logo pf">BASS <em>LOG</em></div><div class="tag">덴데 & 부우의 배스 조행기</div></div>${syncBar()}</div>
+  ${modeSeg()}
   ${scene()}
   <button class="pbtn start-btn" data-act="start"><b>🎣 출조 시작</b><span class="pf blink" style="font-size:8px">PRESS START</span></button>
   ${(() => { const nm = needMaint(); return nm ? `<button class="mbanner" data-act="gearMaintTrip" data-id="${esc(nm.t.trip_id)}">${img('cat:dende', 2)}<span><b>🔧 정비 시간!</b> ${esc(nm.t.date.slice(5).replace('-', '.'))} 출조 장비 ${nm.ids.length}개 정비했어?</span></button>` : ''; })()}
@@ -3591,7 +3596,7 @@ document.addEventListener('click', async e => {
     case 'loDrop': if (confirmTap('loDrop')) { write('Setups', { setup_id: gq.id, active:'N' }); gearSel = ''; hideSheet(); render(); say('세팅을 해체했어', 'dende'); } break;
     case 'bite': addBite(el.dataset.k, trip && trip.trip_id, true); break;
     case 'voice': openVoice(); break;
-    case 'modeSw': setMode(el.dataset.v); break;
+    case 'modeSw': if (el.dataset.v !== MODE) setMode(el.dataset.v); break;
     case 'tPlus': tPlus(); break;
     case 'tqOpen': tqOpen = tqOpen === el.dataset.k ? '' : el.dataset.k; tNewLure = false; render(); break;
     case 'tqSet': TQ[el.dataset.k] = el.dataset.v; tqSave(); tqOpen = ''; render(); break;
@@ -4574,7 +4579,8 @@ function vTroutHome(){
   const best = trips.reduce((a, t) => { const n = tripCatches(t.trip_id).length; return n > a.n ? { n, t } : a; }, { n: 0, t: null });
   const mon = ymd().slice(0, 7), monCnt = all.filter(c => { const t = byId('Trips', c.trip_id); return t && (t.date || '').startsWith(mon); }).length;
   const col = groupCount(all, c => c.color).filter(x => x.k).slice(0, 5);
-  return `<div class="head"><div><div class="logo pf">TROUT <em>LOG</em></div><div class="tag">덴데 & 부우의 송어 조행기</div></div><div class="hbtns"><button class="sync modesw" data-act="modeSw" data-v="bass">🐟 배스 모드</button>${syncBar()}</div></div>
+  return `<div class="head"><div><div class="logo pf">TROUT <em>LOG</em></div><div class="tag">덴데 & 부우의 송어 조행기</div></div>${syncBar()}</div>
+  ${modeSeg()}
   ${scene()}
   <button class="pbtn start-btn tstart" data-act="start"><b>🌈 송어 출조 시작</b><span class="pf blink" style="font-size:8px">PRESS START</span></button>
   <button class="pbtn small dark" data-act="pastTrip">+ 지난 송어 출조 추가</button>
