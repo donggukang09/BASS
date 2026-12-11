@@ -705,6 +705,10 @@ body.trout .start-btn.tstart{background:linear-gradient(135deg,#ff7ab0,#ffb36b 4
 .modeseg{display:grid;grid-template-columns:1fr 1fr;margin:-4px 0 12px;border:2px solid var(--line);background:#0c1226;clip-path:var(--notch)}
 .modeseg button{font-family:'Galmuri11',sans-serif;font-size:15px;padding:10px 0;background:transparent;color:var(--sub);border:0}
 .modeseg button.on{background:#e94560;color:#fff}body.trout .modeseg button.on{background:linear-gradient(90deg,#ff7ab0,#7fe0e8);color:#1a1030}
+.tcolform{display:flex;gap:8px;align-items:center;margin-bottom:6px}.tcolform .t{flex:1;margin:0}.tcolform .pbtn{margin:0;width:auto;padding:10px 14px}
+.tcolform input[type=color]{width:46px;height:46px;border:2px solid #7fe0e8;border-radius:50%;padding:0;background:none;flex:none;cursor:pointer}
+.tcolform input[type=color]::-webkit-color-swatch-wrapper{padding:0}.tcolform input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.chip.del{border-style:dashed;color:#ffb0c8}
 </style>
 </head>
 <body>
@@ -3598,9 +3602,13 @@ document.addEventListener('click', async e => {
     case 'voice': openVoice(); break;
     case 'modeSw': if (el.dataset.v !== MODE) setMode(el.dataset.v); break;
     case 'tPlus': tPlus(); break;
-    case 'tqOpen': tqOpen = tqOpen === el.dataset.k ? '' : el.dataset.k; tNewLure = false; render(); break;
+    case 'tqOpen': tqOpen = tqOpen === el.dataset.k ? '' : el.dataset.k; tNewLure = false; tColForm = false; tColEdit = false; render(); break;
     case 'tqSet': TQ[el.dataset.k] = el.dataset.v; tqSave(); tqOpen = ''; render(); break;
-    case 'tColAdd': { const v = (($('#tColIn') || {}).value || '').trim(); if (v) { TQ.color = v; tqSave(); tqOpen = ''; render(); } break; }
+    case 'tColAdd': tColAdd(); break;
+    case 'tColForm': tColForm = !tColForm; tColEdit = false; render(); setTimeout(() => { const i = $('#tColName'); if (i) i.focus(); }, 50); break;
+    case 'tColEdit': tColEdit = !tColEdit; tColForm = false; render(); break;
+    case 'tColDel': tColDel(el.dataset.v); break;
+    case 'tColUnhide': tHideSave([]); render(); say('숨긴 컬러 다 돌아왔어', 'dende'); break;
     case 'tNewLure': tNewLure = !tNewLure; render(); setTimeout(() => { const i = $('#tlBrand'); if (i) i.focus(); }, 50); break;
     case 'tLureAdd': tLureAdd(); break;
     case 'tNewMeth': tNewMeth = !tNewMeth; render(); setTimeout(() => { const i = $('#tMethIn'); if (i) i.focus(); }, 50); break;
@@ -4468,7 +4476,12 @@ function tMethSay(s){
 }
 const T_COLORS = ['펄핑크', '핑크', '오렌지', '올리브', '카키', '브라운', '블랙', '골드', '실버', '펄화이트', '차트', '레드'];
 const T_COLHEX = { 펄핑크:'#ffb3d1', 핑크:'#ff7ab0', 오렌지:'#ff9a3c', 올리브:'#8a9a3a', 카키:'#a39a6a', 브라운:'#8a5a3a', 블랙:'#2a2a2a', 골드:'#e8b830', 실버:'#c8d0d8', 펄화이트:'#f4f0e8', 차트:'#d4f03a', 레드:'#e04040', 그린:'#4ab04a', 화이트:'#ffffff', 퍼플:'#9a6ad8', 블루:'#4a8ae0' };
-const tColHex = c => T_COLHEX[c] || T_COLHEX[Object.keys(T_COLHEX).find(k => String(c || '').includes(k))] || '#9aa0b0';
+// 내가 추가한 컬러: Options group '송어컬러', value '이름|#hex' (서버 동기화) / 숨긴 컬러: Options 'TCOLHIDE' JSON
+const tCustomCols = () => rows('Options').filter(o => o.group === '송어컬러' && o.active !== 'N').sort((a, b) => (+a.order || 0) - (+b.order || 0))
+  .map(o => { const [name, hex] = String(o.value || '').split('|'); return { id: o.option_id, name: (name || '').trim(), hex: hex || '#9aa0b0' }; }).filter(c => c.name);
+const tHidden = () => { const o = rows('Options').find(x => x.option_id === 'TCOLHIDE'); try { return o && o.value ? JSON.parse(o.value) : []; } catch (e) { return []; } };
+let tColForm = false, tColEdit = false;
+const tColHex = c => (tCustomCols().find(x => x.name === c) || {}).hex || T_COLHEX[c] || T_COLHEX[Object.keys(T_COLHEX).find(k => String(c || '').includes(k))] || '#9aa0b0';
 const TROUT_ROWS = [
   '.......DDDD.......',
   '......DOKOODD.....',
@@ -4486,9 +4499,37 @@ if (!T_METHODS_DEF.includes(TQ.method) && ['크랭크', '미노', '웜', '마커
 const tqSave = () => save('bl_tq', TQ);
 let tqOpen = '', tNewLure = false;
 const troutLures = () => active('Lures').filter(l => String(l.category || '').startsWith('송어'));
-function tColors(){
+function tColors(all){
   const seen = groupCount(rows('Catches'), c => c.color).map(x => x.k).filter(Boolean);   // 송어 모드에선 송어 조과만
-  return [...new Set([...seen, ...T_COLORS, TQ.color].filter(Boolean))];
+  const hid = new Set(all ? [] : tHidden());
+  return [...new Set([...tCustomCols().map(c => c.name), ...seen, ...T_COLORS, TQ.color].filter(Boolean))].filter(c => !hid.has(c) || c === TQ.color);
+}
+function tColAdd(){
+  const name = (($('#tColName') || {}).value || '').trim(), hex = ($('#tColHex') || {}).value || '#ff7ab0';
+  if (!name) return say('컬러 이름을 써줘!', 'dende');
+  const ex = rows('Options').find(o => o.group === '송어컬러' && o.active !== 'N' && String(o.value).split('|')[0].trim() === name);
+  write('Options', { option_id: ex ? ex.option_id : 'TC' + stamp(), group: '송어컬러', value: `${name}|${hex}`, order: ex ? ex.order : String(tCustomCols().length), active: 'Y' });
+  const hid = tHidden(); if (hid.includes(name)) tHideSave(hid.filter(x => x !== name));
+  TQ.color = name; tqSave(); tColForm = false; render(); say(`'${name}' 컬러 ${ex ? '바꿨어' : '추가'}!`, 'dende');
+}
+const tHideSave = list => write('Options', { option_id: 'TCOLHIDE', group: '송어설정', value: JSON.stringify(list), order: '0', active: 'Y' });
+function tColDel(name){
+  const cu = tCustomCols().find(c => c.name === name);
+  if (cu) write('Options', { option_id: cu.id, active: 'N' });
+  if (T_COLORS.includes(name) || groupCount(rows('Catches'), c => c.color).some(x => x.k === name)) tHideSave([...new Set([...tHidden(), name])]);
+  if (TQ.color === name) { TQ.color = tColors().find(c => c !== name) || ''; tqSave(); }
+  render(); say(`'${name}' 뺐어`, 'dende');
+}
+function vColorPicker(){
+  const list = tColors(), hid = tHidden().filter(c => c !== TQ.color);
+  return `<div class="chips tqchips">${list.map(x => tColEdit
+      ? `<button class="chip del" data-act="tColDel" data-v="${esc(x)}"><i class="cdot" style="background:${tColHex(x)}"></i>${esc(x)} ✕</button>`
+      : `<button class="chip ${TQ.color === x ? 'on' : ''}" data-act="tqSet" data-k="color" data-v="${esc(x)}"><i class="cdot" style="background:${tColHex(x)}"></i>${esc(x)}</button>`).join('')}</div>
+    <div class="chips" style="margin:-2px 0 8px"><button class="chip cobtn pink" data-act="tColForm">${tColForm ? '닫기' : '+ 내 컬러 추가'}</button><button class="chip cobtn" data-act="tColEdit">${tColEdit ? '✓ 정리 끝' : '✏ 컬러 정리'}</button>
+      ${tColEdit && hid.length ? `<button class="chip add" data-act="tColUnhide">숨긴 ${hid.length}개 되살리기</button>` : ''}</div>
+    ${tColEdit ? '<div class="small-note">✕ 누르면 목록에서 빠져. 이미 그 컬러로 잡은 기록은 그대로 남아</div>' : ''}
+    ${tColForm ? `<div class="tcolform"><input type="color" id="tColHex" value="#ff7ab0" aria-label="색 고르기"><input class="t" id="tColName" placeholder="컬러 이름 (예: 형광 오렌지, 말차)"><button class="pbtn small" data-act="tColAdd">추가</button></div>
+      <div class="small-note">왼쪽 동그라미를 눌러 실제 색을 고르고 이름을 붙여줘. 같은 이름이면 색만 바뀌어</div>` : ''}`;
 }
 function tLureLabel(l){ if (!l) return ''; return [l.brand, l.name, l.weight && (/g$/i.test(l.weight) ? l.weight : l.weight + 'g')].filter(Boolean).join(' '); }
 function setMode(m){
@@ -4525,8 +4566,7 @@ function vTroutTrip(){
     <button class="tqcur" data-act="tqOpen" data-k="color"><span>컬러</span><b><i class="cdot" style="background:${tColHex(TQ.color)}"></i>${esc(TQ.color || '-')}</b></button></div>
   ${tqOpen === 'method' ? `<div class="chips tqchips">${tMethods().map(x => `<button class="chip ${TQ.method === x ? 'on' : ''}" data-act="tqSet" data-k="method" data-v="${esc(x)}">${esc(x)}</button>`).join('')}<button class="chip add" data-act="tNewMeth">+ 채비 추가</button></div>
     ${tNewMeth ? `<div class="inline"><input class="t" id="tMethIn" placeholder="새 채비 (예: 미노(S), 마커(떡밥))"><button data-act="tMethAdd">추가</button></div>` : ''}` : ''}
-  ${tqOpen === 'color' ? `<div class="chips tqchips">${tColors().map(x => `<button class="chip ${TQ.color === x ? 'on' : ''}" data-act="tqSet" data-k="color" data-v="${esc(x)}"><i class="cdot" style="background:${tColHex(x)}"></i>${esc(x)}</button>`).join('')}</div>
-    <div class="inline"><input class="t" id="tColIn" placeholder="새 컬러 (예: 형광 오렌지)"><button data-act="tColAdd">추가</button></div>` : ''}
+  ${tqOpen === 'color' ? vColorPicker() : ''}
   ${tqOpen === 'lure' ? `<div class="chips tqchips"><button class="chip ${!TQ.lure_id ? 'on' : ''}" data-act="tqSet" data-k="lure_id" data-v="">선택 안 함</button>${tl.map(l => `<button class="chip ${TQ.lure_id === l.lure_id ? 'on' : ''}" data-act="tqSet" data-k="lure_id" data-v="${esc(l.lure_id)}">${esc(tLureLabel(l))}</button>`).join('')}
       <button class="chip add" data-act="tNewLure">+ 새 루어</button></div>
     ${tNewLure ? `<div class="tnew"><input class="t" id="tlBrand" placeholder="브랜드 (예: 노아)"><input class="t" id="tlName" placeholder="이름 (예: 스푼, 미노 등)"><input class="t" id="tlW" inputmode="decimal" placeholder="무게 g (예: 1.5)"><button class="pbtn small" data-act="tLureAdd">${esc(TQ.method || '송어')}용 루어 추가</button></div>` : ''}` : ''}
